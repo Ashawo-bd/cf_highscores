@@ -1,0 +1,84 @@
+<!-- language: HTML, file: cf-highscores/public/diagnostics.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChessBot — Live Diagnostics</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+:root { --ink: #e9e9f2; --muted:#9a9ab0; --line:#262636; --panel:#14141c; --ok:#8ef0c0; --bad:#ff6b6b; --accent:#6ea8fe; }
+body { margin:0; font-family: system-ui, sans-serif; background:#0b0b10; color:var(--ink); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 40px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.k { font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); }
+.v { font-size:20px; font-weight:800; margin-top:4px; }
+.ok { color:var(--ok); }
+.bad { color:var(--bad); }
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px; }
+th { color:var(--muted); text-transform:uppercase; font-size:11px; }
+.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.btn { background:var(--accent); color:#07121f; border:none; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; }
+.foot { margin-top:24px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; }
+.foot a { color:var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 style="margin:0;font-size:20px">Live Diagnostics</h1>
+      <div style="color:var(--muted);font-size:12px">auto-refresh every 5s · edge + D1 + bot sync</div>
+    </div>
+    <button class="btn" id="refresh">Refresh</button>
+  </div>
+
+  <div class="grid" id="cards">
+    <div class="card"><div class="k">status</div><div class="v" id="c-status">loading…</div></div>
+    <div class="card"><div class="k">players</div><div class="v" id="c-players">—</div></div>
+    <div class="card"><div class="k">games</div><div class="v" id="c-games">—</div></div>
+    <div class="card"><div class="k">elo events</div><div class="v" id="c-elo">—</div></div>
+    <div class="card"><div class="k">latency</div><div class="v" id="c-lat">—</div></div>
+    <div class="card"><div class="k">last game</div><div class="v" id="c-last" style="font-size:14px">—</div></div>
+  </div>
+
+  <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-top:24px">Bot live telemetry (if synced)</h2>
+  <div class="card">
+    <pre id="bot-snap" style="margin:0;white-space:pre-wrap;font-size:12px;color:var(--muted)">—</pre>
+  </div>
+
+  <div class="foot">
+    <span>ChessBot Highscores · Cloudflare Edge</span>
+    <a href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+  </div>
+</div>
+<script>
+const API = '/api/diagnostics';
+async function load() {
+  try {
+    const res = await fetch(API, { headers: { Accept: 'application/json' } });
+    const d = await res.json();
+    document.querySelector('#c-status').textContent = d.ok ? 'ONLINE' : 'DOWN';
+    document.querySelector('#c-status').className = 'v ' + (d.ok ? 'ok' : 'bad');
+    document.querySelector('#c-players').textContent = d.db?.counts?.players ?? '—';
+    document.querySelector('#c-games').textContent = d.db?.counts?.games ?? '—';
+    document.querySelector('#c-elo').textContent = d.db?.counts?.elo_events ?? '—';
+    document.querySelector('#c-lat').textContent = (d.latency_ms ?? '—') + ' ms';
+    document.querySelector('#c-last').textContent = d.db?.last_game_ended_at ? new Date(d.db.last_game_ended_at).toLocaleString() : '—';
+ const bot = d.bot;
+document.querySelector('#bot-snap').textContent = bot
+  ? JSON.stringify(bot, null, 2)
+  : 'no bot snapshot yet — waiting for first sync';
+  } catch (err) {
+    document.querySelector('#c-status').textContent = 'ERR';
+    document.querySelector('#c-status').className = 'v bad';
+  }
+}
+document.querySelector('#refresh').addEventListener('click', load);
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

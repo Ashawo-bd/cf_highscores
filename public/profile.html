@@ -1,0 +1,315 @@
+<!-- language: HTML, file: cf-highscores/public/profile.html, lines: 1092 -->
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<!-- ============================================================================
+     CHESSBOT HIGHS CORES — PROFILE PAGE
+     File: cf-highscores/public/profile.html
+     Target: Cloudflare Pages (static edge)
+     Sections:
+       01. Document meta & OpenGraph
+       02. Inline critical theme
+       03. Profile layout & cards
+       04. Responsive rules
+       05. Table styles (characters / games / elo history)
+       06. Inline bootstrap (loads /api/profile/:id)
+     ============================================================================ -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070b">
+<meta name="description" content="ChessBot player profile — elo, record, character stats, match history.">
+<meta name="robots" content="noindex,follow">
+<title>ChessBot — Profile</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+:root {
+  --bg-0: #07070b; --bg-1: #0b0b10; --bg-2: #14141c; --bg-3: #1b1b26;
+  --ink-0: #f4f4fb; --ink-1: #e9e9f2; --ink-2: #9a9ab0; --ink-3: #6c6c82;
+  --line: #262636; --line-2: #33334a;
+  --accent: #6ea8fe; --accent-2: #8ef0c0; --gold: #ffd166; --danger: #ff6b6b;
+  --radius-s: 8px; --radius-m: 12px; --maxw: 1120px; --pad-x: 18px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 0;
+  background: radial-gradient(1100px 560px at 15% -10%, #19192a 0%, transparent 60%), var(--bg-1);
+  color: var(--ink-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px var(--pad-x); background: rgba(7, 7, 11, .82);
+  border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 2.4px; font-size: 14px; color: var(--ink-0); }
+.brand .glyph { font-size: 18px; color: var(--gold); }
+.nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.nav a { color: var(--ink-2); font-size: 13.5px; padding: 4px 2px; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--ink-0); text-decoration: none; }
+.nav a.active { color: var(--ink-0); border-bottom-color: var(--accent); }
+.nav a.dev { color: var(--accent-2); font-weight: 600; }
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 22px var(--pad-x) 40px; flex: 1 0 auto; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 12px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius-m); padding: 14px 16px; margin-bottom: 16px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.field label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--ink-3); }
+.field input {
+  background: var(--bg-3); border: 1px solid var(--line-2); border-radius: var(--radius-s);
+  padding: 8px 10px; color: var(--ink-1); font-size: 14px; outline: none;
+}
+.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110, 168, 254, .18); }
+.btn {
+  border: 1px solid transparent; border-radius: var(--radius-s); padding: 9px 16px;
+  font-weight: 700; font-size: 13.5px; cursor: pointer; background: var(--accent); color: #07121f;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: var(--line-2); color: var(--ink-1); }
+.status { margin-left: auto; font-size: 12px; color: var(--ink-2); }
+.card {
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: var(--radius-m); padding: 18px; margin-bottom: 16px;
+}
+.card.hidden { display: none; }
+.profile-head {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  justify-content: space-between;
+}
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #1b1b26, #2a2a3e);
+  border: 1px solid var(--line-2);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 20px; color: var(--accent-2);
+}
+.profile-head h1 { margin: 0; font-size: 22px; color: var(--ink-0); }
+.profile-head .meta { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px;
+}
+.kpi {
+  background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--radius-s);
+  padding: 10px 12px;
+}
+.kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--ink-3); }
+.kpi .v { font-size: 18px; font-weight: 800; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+.card h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--ink-3); }
+table.data { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.data thead th {
+  text-align: left; padding: 9px 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 1.1px; color: var(--ink-3); border-bottom: 1px solid var(--line);
+}
+table.data tbody td {
+  padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-1);
+}
+table.data tbody tr:last-child td { border-bottom: none; }
+.muted { color: var(--ink-3); }
+.positive { color: var(--accent-2); font-weight: 700; }
+.negative { color: var(--danger); font-weight: 700; }
+.foot {
+  border-top: 1px solid var(--line); padding: 16px var(--pad-x);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  color: var(--ink-3); font-size: 12.5px; background: rgba(7, 7, 11, .6);
+}
+.foot a { color: var(--accent-2); font-weight: 600; }
+@media (max-width: 720px) {
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field { min-width: 100%; }
+}
+</style>
+</head>
+<body data-page="profile">
+
+<header class="topbar">
+  <div class="brand"><span class="glyph" aria-hidden="true">♔</span><span>CHESSBOT</span></div>
+  <nav class="nav" aria-label="Primary">
+    <a href="/index.html">Leaderboard</a>
+    <a class="active" href="/profile.html">Profile</a>
+    <a href="/game.html">Games</a>
+    <a class="dev" href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Profile lookup">
+    <div class="field">
+      <label for="pid">Player Telegram ID</label>
+      <input id="pid" type="text" placeholder="e.g. 123456789" autocomplete="off" />
+    </div>
+    <button id="load" class="btn" type="button">Load Profile</button>
+    <span id="status" class="status" role="status" aria-live="polite">enter a player id</span>
+  </section>
+
+  <section id="profile-card" class="card hidden">
+    <div class="profile-head">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="avatar" id="p-avatar">?</div>
+        <div>
+          <h1 id="p-name">—</h1>
+          <div class="meta" id="p-meta">—</div>
+        </div>
+      </div>
+      <div class="meta" id="p-updated"></div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k">Elo</div><div class="v" id="p-elo">—</div></div>
+      <div class="kpi"><div class="k">Record</div><div class="v" id="p-rec">—</div></div>
+      <div class="kpi"><div class="k">Streak</div><div class="v" id="p-streak">—</div></div>
+      <div class="kpi"><div class="k">Best streak</div><div class="v" id="p-best">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Character record</h2>
+    <table class="data" id="char-table">
+      <thead>
+        <tr><th>Character</th><th>Played</th><th>W</th><th>L</th><th>D</th><th>Win %</th></tr>
+      </thead>
+      <tbody id="char-body">
+        <tr><td colspan="6" class="muted">load a profile to see character stats</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Recent games</h2>
+    <table class="data" id="games-table">
+      <thead>
+        <tr><th>Game</th><th>White</th><th>Black</th><th>Result</th><th>Time</th><th>Ended</th></tr>
+      </thead>
+      <tbody id="games-body">
+        <tr><td colspan="6" class="muted">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Elo history</h2>
+    <table class="data" id="elo-table">
+      <thead>
+        <tr><th>When</th><th>Before</th><th>After</th><th>Delta</th><th>Game</th></tr>
+      </thead>
+      <tbody id="elo-body">
+        <tr><td colspan="5" class="muted">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>ChessBot Highscores · Cloudflare Edge · D1</span>
+  <a href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var API = '/api';
+  function $(s) { return document.querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmt(ms) { return ms ? new Date(Number(ms)).toLocaleString() : '—'; }
+  function setStatus(msg, kind) {
+    var el = $('#status'); if (!el) return;
+    el.textContent = msg;
+    el.style.color = kind === 'error' ? 'var(--danger)' : kind === 'ok' ? 'var(--accent-2)' : 'var(--ink-2)';
+  }
+  function getJson(path) {
+    return fetch(API + path, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  function renderProfile(data) {
+    var p = data.player || {};
+    $('#profile-card').classList.remove('hidden');
+    var name = p.display_name || ('Player-' + String(p.telegram_id || '').slice(-4));
+    $('#p-name').textContent = name;
+    $('#p-avatar').textContent = name.slice(0, 2).toUpperCase();
+    $('#p-meta').textContent = (p.username ? '@' + p.username + ' · ' : '') + 'ID ' + (p.telegram_id || '—');
+    $('#p-updated').textContent = 'Updated ' + fmt(p.updated_at);
+    $('#p-elo').textContent = p.elo != null ? p.elo : '1200';
+    $('#p-rec').textContent = 'W' + (p.wins || 0) + ' L' + (p.losses || 0) + ' D' + (p.draws || 0);
+    $('#p-streak').textContent = p.streak || 0;
+    $('#p-best').textContent = p.best_streak || 0;
+
+    var chars = data.characters || [];
+    $('#char-body').innerHTML = chars.length
+      ? chars.map(function (c) {
+          var pct = c.played ? Math.round((c.wins / c.played) * 100) : 0;
+          return '<tr>' +
+            '<td>' + esc(c.character_name) + '</td>' +
+            '<td>' + c.played + '</td>' +
+            '<td class="positive">' + c.wins + '</td>' +
+            '<td class="negative">' + c.losses + '</td>' +
+            '<td>' + c.draws + '</td>' +
+            '<td>' + pct + '%</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="6" class="muted">no character history</td></tr>';
+
+    var games = data.recent_games || [];
+    $('#games-body').innerHTML = games.length
+      ? games.map(function (g) {
+          return '<tr>' +
+            '<td><a href="/game.html?id=' + encodeURIComponent(g.game_id) + '">' + esc(g.game_id) + '</a></td>' +
+            '<td>' + esc(g.white_name || g.white_id || '—') + '</td>' +
+            '<td>' + esc(g.black_name || g.black_id || '—') + '</td>' +
+            '<td>' + esc(g.result || '—') + (g.result_reason ? ' (' + esc(g.result_reason) + ')' : '') + '</td>' +
+            '<td>' + esc(g.time_control || '—') + '</td>' +
+            '<td>' + fmt(g.ended_at) + '</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="6" class="muted">no recent games</td></tr>';
+
+    var elo = data.elo_history || [];
+    $('#elo-body').innerHTML = elo.length
+      ? elo.map(function (e) {
+          var cls = e.delta >= 0 ? 'positive' : 'negative';
+          var sign = e.delta >= 0 ? '+' : '';
+          return '<tr>' +
+            '<td>' + fmt(e.created_at) + '</td>' +
+            '<td>' + e.elo_before + '</td>' +
+            '<td>' + e.elo_after + '</td>' +
+            '<td class="' + cls + '">' + sign + e.delta + '</td>' +
+            '<td>' + (e.game_id ? '<a href="/game.html?id=' + encodeURIComponent(e.game_id) + '">' + esc(e.game_id) + '</a>' : '—') + '</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="5" class="muted">no elo history</td></tr>';
+  }
+
+  function loadProfile(id) {
+    if (!id) { setStatus('enter a player id', 'error'); return; }
+    setStatus('loading…');
+    getJson('/profile/' + encodeURIComponent(id))
+      .then(function (data) {
+        renderProfile(data);
+        setStatus('loaded', 'ok');
+      })
+      .catch(function (err) {
+        $('#profile-card').classList.add('hidden');
+        setStatus('not found: ' + err.message, 'error');
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var params = new URLSearchParams(location.search);
+    var pid = $('#pid');
+    if (pid && params.get('id')) { pid.value = params.get('id'); loadProfile(params.get('id')); }
+    $('#load').addEventListener('click', function () { loadProfile(pid.value.trim()); });
+  });
+})();
+</script>
+</body>
+</html>
