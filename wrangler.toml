@@ -4,7 +4,7 @@ compatibility_date = "2026-01-01"
 pages_build_output_dir = "public"
 
 [[d1_databases]]
-binding = "DB"
+binding = "DB" 
 database_name = "ashchessbot"
 database_id = "d8106c53-e2fa-4305-ac64-a052c5b63c17"
 
