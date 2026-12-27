@@ -5,8 +5,8 @@ pages_build_output_dir = "public"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "chessbot_db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_name = "ashchessbot"
+database_id = "d8106c53-e2fa-4305-ac64-a052c5b63c17"
 
 [vars]
 ENVIRONMENT = "production"
