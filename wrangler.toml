@@ -1,0 +1,15 @@
+# language: TOML, file: cf-highscores/wrangler.toml
+name = "chessbot-highscores"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chessbot_db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ENVIRONMENT = "production"
+DEV_URL = "https://t.me/ash_is_evil"
+API_VERSION = "1.0.0"
+MAX_LEADERBOARD_LIMIT = "200"
