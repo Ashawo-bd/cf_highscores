@@ -1,0 +1,53 @@
+<!-- language: HTML, file: cf_highscores/public/diagnostics.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070b">
+<title>ChessBot — Diagnostics</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-page="diagnostics">
+<header class="topbar">
+  <div class="brand-row">
+    <div class="brand"><span class="glyph">♔</span><span>CHESSBOT</span></div>
+    <a class="dev-link" href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a href="/index.html">Leaderboard</a>
+    <a href="/profile.html">Profile</a>
+    <a href="/game.html">Games</a>
+    <a class="active" href="/diagnostics.html">Diagnostics</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Live Diagnostics</h1>
+    <p class="sub">auto-refresh every 5s · edge + D1 + bot sync</p>
+  </section>
+
+  <section class="kpi-row">
+    <div class="kpi"><div class="k">status</div><div class="v" id="c-status">loading…</div></div>
+    <div class="kpi"><div class="k">players</div><div class="v" id="c-players">—</div></div>
+    <div class="kpi"><div class="k">games</div><div class="v" id="c-games">—</div></div>
+    <div class="kpi"><div class="k">elo events</div><div class="v" id="c-elo">—</div></div>
+    <div class="kpi"><div class="k">latency</div><div class="v" id="c-lat">—</div></div>
+    <div class="kpi"><div class="k">last game</div><div class="v" id="c-last" style="font-size:12px">—</div></div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Bot live telemetry</h2>
+    <pre id="bot-snap" style="margin:0;white-space:pre-wrap;font-size:12px;color:#9a9ab0">—</pre>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>ChessBot Highscores · Cloudflare Edge</span>
+  <a href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>
