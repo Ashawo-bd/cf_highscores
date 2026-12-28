@@ -1,0 +1,91 @@
+<!-- language: HTML, file: cf_highscores/public/profile.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070b">
+<title>ChessBot — Profile</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-page="profile">
+<header class="topbar">
+  <div class="brand-row">
+    <div class="brand"><span class="glyph">♔</span><span>CHESSBOT</span></div>
+    <a class="dev-link" href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a href="/index.html">Leaderboard</a>
+    <a class="active" href="/profile.html">Profile</a>
+    <a href="/game.html">Games</a>
+    <a href="/diagnostics.html">Diagnostics</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="controls">
+    <div class="field">
+      <label for="pid">Player Telegram ID</label>
+      <input id="pid" type="text" placeholder="e.g. 123456789" autocomplete="off" />
+    </div>
+    <button id="load" class="btn" type="button">Load Profile</button>
+    <span id="status" class="status">enter a player id</span>
+  </section>
+
+  <section id="profile-card" class="card hidden">
+    <div class="profile-head">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="avatar" id="p-avatar">?</div>
+        <div>
+          <h1 id="p-name">—</h1>
+          <div class="meta" id="p-meta">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k">Elo</div><div class="v" id="p-elo">—</div></div>
+      <div class="kpi"><div class="k">Record</div><div class="v" id="p-rec">—</div></div>
+      <div class="kpi"><div class="k">Streak</div><div class="v" id="p-streak">—</div></div>
+      <div class="kpi"><div class="k">Best streak</div><div class="v" id="p-best">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Character record</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Character</th><th>Played</th><th>W</th><th>L</th><th>D</th><th>Win %</th></tr></thead>
+        <tbody id="char-body"><tr><td colspan="6" class="muted">load a profile to see character stats</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Recent games</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Game</th><th>White</th><th>Black</th><th>Result</th><th>Time</th><th>Ended</th></tr></thead>
+        <tbody id="games-body"><tr><td colspan="6" class="muted">—</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Elo history</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>When</th><th>Before</th><th>After</th><th>Delta</th><th>Game</th></tr></thead>
+        <tbody id="elo-body"><tr><td colspan="5" class="muted">—</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>ChessBot Highscores · Cloudflare Edge</span>
+  <a href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>
