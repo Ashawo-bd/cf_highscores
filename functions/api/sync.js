@@ -1,8 +1,5 @@
 // language: JavaScript, file: cf-highscores/functions/api/sync.js, target: Cloudflare Pages Functions
-// POST /api/sync — auth via _middleware.js X-Sync-Secret
-
-const MAX_MOVES = 500;
-const MAX_TEXT = 4096;
+const MAX_BODY = 32768;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -15,77 +12,9 @@ function json(data, status = 200) {
   });
 }
 
-function clampText(v, max = MAX_TEXT) {
+function clampStr(v, max = 2048) {
   if (v == null) return null;
   return String(v).slice(0, max);
-}
-
-function normalizeMoves(raw) {
-  if (!Array.isArray(raw)) return [];
-  return raw.slice(0, MAX_MOVES).map((m) => (typeof m === 'string' ? m.slice(0, 240) : m));
-}
-
-function normalizeGame(g) {
-  if (!g || !g.game_id) return null;
-  const now = Date.now();
-  return {
-    game_id: clampText(g.game_id, 64),
-    join_code: clampText(g.join_code, 16),
-    white_id: clampText(g.white_id, 64),
-    black_id: clampText(g.black_id, 64),
-    white_name: clampText(g.white_name, 128),
-    black_name: clampText(g.black_name, 128),
-    white_character: clampText(g.white_character, 64),
-    black_character: clampText(g.black_character, 64),
-    mode: clampText(g.mode || 'pvp', 16),
-    time_control: clampText(g.time_control || '5+0', 16),
-    result: clampText(g.result, 32),
-    result_reason: clampText(g.result_reason, 32),
-    pgn: clampText(g.pgn, 8192),
-    moves: normalizeMoves(g.moves),
-    started_at: Number(g.started_at) || now,
-    ended_at: Number(g.ended_at) || now,
-  };
-}
-
-function normalizePlayer(p) {
-  if (!p || !p.telegram_id) return null;
-  return {
-    telegram_id: clampText(p.telegram_id, 64),
-    display_name: clampText(p.display_name || 'Player', 128),
-    username: clampText(p.username, 64),
-    elo: Number.isFinite(Number(p.elo)) ? Math.max(0, Math.floor(Number(p.elo))) : 1200,
-    wins: Math.max(0, Number(p.wins) || 0),
-    losses: Math.max(0, Number(p.losses) || 0),
-    draws: Math.max(0, Number(p.draws) || 0),
-    streak: Number(p.streak) || 0,
-    best_streak: Math.max(0, Number(p.best_streak) || 0),
-    created_at: Number(p.created_at) || Date.now(),
-  };
-}
-
-function normalizeElo(e) {
-  if (!e || !e.telegram_id) return null;
-  return {
-    telegram_id: clampText(e.telegram_id, 64),
-    game_id: clampText(e.game_id, 64),
-    elo_before: Number(e.elo_before) || 0,
-    elo_after: Number(e.elo_after) || 0,
-    delta: Number(e.delta) || 0,
-    created_at: Number(e.created_at) || Date.now(),
-  };
-}
-
-function normalizeCharStat(c) {
-  if (!c || !c.telegram_id || !c.character_name) return null;
-  return {
-    telegram_id: clampText(c.telegram_id, 64),
-    character_name: clampText(c.character_name, 64),
-    played: Math.max(0, Number(c.played) || 0),
-    wins: Math.max(0, Number(c.wins) || 0),
-    losses: Math.max(0, Number(c.losses) || 0),
-    draws: Math.max(0, Number(c.draws) || 0),
-  };
 }
 
 async function upsertGame(db, g) {
@@ -104,9 +33,13 @@ async function upsertGame(db, g) {
       result=excluded.result, result_reason=excluded.result_reason,
       pgn=excluded.pgn, moves_json=excluded.moves_json, ended_at=excluded.ended_at
   `).bind(
-    g.game_id, g.join_code, g.white_id, g.black_id, g.white_name, g.black_name,
-    g.white_character, g.black_character, g.mode, g.time_control, g.result,
-    g.result_reason, g.pgn, JSON.stringify(g.moves || []), g.started_at || now, g.ended_at || now
+    clampStr(g.game_id, 64), clampStr(g.join_code, 16), clampStr(g.white_id, 64), clampStr(g.black_id, 64),
+    clampStr(g.white_name, 128), clampStr(g.black_name, 128),
+    clampStr(g.white_character, 64), clampStr(g.black_character, 64),
+    clampStr(g.mode || 'pvp', 16), clampStr(g.time_control || '5+0', 16),
+    clampStr(g.result, 32), clampStr(g.result_reason, 32),
+    clampStr(g.pgn, 8192), JSON.stringify((g.moves || []).slice(0, 400)),
+    Number(g.started_at) || now, Number(g.ended_at) || now
   ).run();
 }
 
@@ -124,8 +57,11 @@ async function upsertPlayer(db, p) {
       best_streak=MAX(players.best_streak, excluded.best_streak),
       updated_at=excluded.updated_at
   `).bind(
-    p.telegram_id, p.display_name, p.username, p.elo, p.wins, p.losses, p.draws,
-    p.streak, p.best_streak, p.created_at || now, now
+    clampStr(p.telegram_id, 64), clampStr(p.display_name || 'Player', 128), clampStr(p.username, 64),
+    Number.isFinite(Number(p.elo)) ? Math.floor(Number(p.elo)) : 1200,
+    Number(p.wins) || 0, Number(p.losses) || 0, Number(p.draws) || 0,
+    Number(p.streak) || 0, Number(p.best_streak) || 0,
+    Number(p.created_at) || now, now
   ).run();
 }
 
@@ -133,7 +69,11 @@ async function insertElo(db, e) {
   await db.prepare(`
     INSERT INTO elo_history (telegram_id, game_id, elo_before, elo_after, delta, created_at)
     VALUES (?,?,?,?,?,?)
-  `).bind(e.telegram_id, e.game_id, e.elo_before, e.elo_after, e.delta, e.created_at).run();
+  `).bind(
+    clampStr(e.telegram_id, 64), clampStr(e.game_id, 64),
+    Number(e.elo_before) || 0, Number(e.elo_after) || 0, Number(e.delta) || 0,
+    Number(e.created_at) || Date.now()
+  ).run();
 }
 
 async function upsertCharStat(db, c) {
@@ -145,75 +85,87 @@ async function upsertCharStat(db, c) {
       wins=character_stats.wins + excluded.wins,
       losses=character_stats.losses + excluded.losses,
       draws=character_stats.draws + excluded.draws
-  `).bind(c.telegram_id, c.character_name, c.played, c.wins, c.losses, c.draws).run();
+  `).bind(
+    clampStr(c.telegram_id, 64), clampStr(c.character_name, 64),
+    Number(c.played) || 0, Number(c.wins) || 0, Number(c.losses) || 0, Number(c.draws) || 0
+  ).run();
 }
 
-async function storeDiagnostics(db, diag) {
+async function storeDiagnostics(db, d) {
   const compact = {
-    runtime: diag.runtime || null,
-    hub: diag.hub ? {
-      counters: diag.hub.counters || {},
-      gauges: diag.hub.gauges || {},
-      latencies: diag.hub.latencies || {},
-      errors: diag.hub.errors || {},
-    } : null,
-    manager: diag.manager || null,
-    spectate: diag.spectate || null,
-    sync: diag.sync || null,
-    engine: diag.engine || null,
-    generated_at: diag.generated_at || Date.now(),
+    uptime_s: d.uptime_s || 0,
+    rss_mb: d.rss_mb || 0,
+    loop_lag: d.loop_lag || 0,
+    activeGames: d.activeGames || 0,
+    engineReady: Boolean(d.engineReady),
+    syncSent: d.syncSent || 0,
+    syncFailed: d.syncFailed || 0,
+    syncQueued: d.syncQueued || 0,
+    generated_at: d.generated_at || Date.now(),
     received_at: Date.now(),
   };
-  const raw = JSON.stringify(compact);
   await db.prepare(`
     INSERT INTO meta (key, value) VALUES ('last_diagnostics', ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value
-  `).bind(raw.slice(0, 16000)).run();
+  `).bind(JSON.stringify(compact).slice(0, 8000)).run();
 }
 
 export async function onRequestPost({ request, env }) {
+  const secret = request.headers.get('X-Sync-Secret') || '';
+  const expected = env.SYNC_SECRET || '';
+  if (!expected) return json({ ok: false, error: 'server_misconfigured', description: 'SYNC_SECRET not set in Cloudflare env' }, 500);
+  if (!secret || secret !== expected) return json({ ok: false, error: 'unauthorized', description: 'invalid X-Sync-Secret' }, 401);
+
+  const contentLength = Number(request.headers.get('Content-Length') || '0');
+  if (contentLength > MAX_BODY) {
+    return json({ ok: false, error: 'payload_too_large', description: `body ${contentLength} > ${MAX_BODY}` }, 413);
+  }
+
   let payload;
-  try { payload = await request.json(); }
-  catch { return json({ ok: false, error: 'invalid_json' }, 400); }
-  if (!payload || typeof payload !== 'object') return json({ ok: false, error: 'empty_payload' }, 400);
+  try {
+    payload = await request.json();
+  } catch (err) {
+    return json({ ok: false, error: 'invalid_json', description: err && err.message ? err.message : 'bad json' }, 400);
+  }
+  if (!payload || typeof payload !== 'object') {
+    return json({ ok: false, error: 'empty_payload' }, 400);
+  }
+  if (!env.DB) {
+    return json({ ok: false, error: 'db_unavailable', description: 'D1 binding DB missing' }, 503);
+  }
 
   const db = env.DB;
   const out = { games: 0, players: 0, elo: 0, char_stats: 0, diagnostics: 0 };
+  const errors = [];
 
-  try {
-    const g = normalizeGame(payload.game);
-    if (g) { await upsertGame(db, g); out.games++; }
-  } catch { /* continue */ }
-
+  if (payload.game && payload.game.game_id) {
+    try { await upsertGame(db, payload.game); out.games++; }
+    catch (err) { errors.push('game: ' + (err.message || String(err))); }
+  }
   for (const raw of payload.players || []) {
-    const p = normalizePlayer(raw);
-    if (!p) continue;
-    await upsertPlayer(db, p);
-    out.players++;
+    if (!raw || !raw.telegram_id) continue;
+    try { await upsertPlayer(db, raw); out.players++; }
+    catch (err) { errors.push('player: ' + (err.message || String(err))); }
   }
-
   for (const raw of payload.elo_history || []) {
-    const e = normalizeElo(raw);
-    if (!e) continue;
-    await insertElo(db, e);
-    out.elo++;
+    if (!raw || !raw.telegram_id) continue;
+    try { await insertElo(db, raw); out.elo++; }
+    catch (err) { errors.push('elo: ' + (err.message || String(err))); }
   }
-
   for (const raw of payload.character_stats || []) {
-    const c = normalizeCharStat(raw);
-    if (!c) continue;
-    await upsertCharStat(db, c);
-    out.char_stats++;
+    if (!raw || !raw.telegram_id || !raw.character_name) continue;
+    try { await upsertCharStat(db, raw); out.char_stats++; }
+    catch (err) { errors.push('char: ' + (err.message || String(err))); }
   }
-
   if (payload.diagnostics) {
-    try {
-      await storeDiagnostics(db, payload.diagnostics);
-      out.diagnostics = 1;
-    } catch { /* non-fatal */ }
+    try { await storeDiagnostics(db, payload.diagnostics); out.diagnostics = 1; }
+    catch (err) { errors.push('diag: ' + (err.message || String(err))); }
   }
 
-  return json({ ok: true, results: out });
+  if (errors.length && !out.games && !out.players && !out.elo && !out.char_stats && !out.diagnostics) {
+    return json({ ok: false, error: 'write_failed', description: errors.join(' | ').slice(0, 300), results: out }, 500);
+  }
+  return json({ ok: true, results: out, errors: errors.length ? errors.slice(0, 5) : undefined });
 }
 
 export async function onRequest(context) {
