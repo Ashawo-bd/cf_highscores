@@ -1,0 +1,86 @@
+<!-- language: HTML, file: cf_highscores/public/index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070b">
+<title>ChessBot — Leaderboard</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-page="leaderboard">
+<header class="topbar">
+  <div class="brand-row">
+    <div class="brand"><span class="glyph">♔</span><span>CHESSBOT</span></div>
+    <a class="dev-link" href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a class="active" href="/index.html">Leaderboard</a>
+    <a href="/profile.html">Profile</a>
+    <a href="/game.html">Games</a>
+    <a href="/diagnostics.html">Diagnostics</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Global Leaderboard</h1>
+    <p class="sub">12 characters · blitz elo · PvP only · LORD ASH boss tier</p>
+  </section>
+
+  <section class="controls" aria-label="Filters">
+    <div class="field">
+      <label for="char-filter">Character</label>
+      <select id="char-filter">
+        <option value="">All characters</option>
+        <option value="LORD ASH">LORD ASH</option>
+        <option value="Pawn Breaker">Pawn Breaker</option>
+        <option value="Knight Errant">Knight Errant</option>
+        <option value="Bishop's Shadow">Bishop's Shadow</option>
+        <option value="Rook Havoc">Rook Havoc</option>
+        <option value="Queen's Gambit">Queen's Gambit</option>
+        <option value="King's Bane">King's Bane</option>
+        <option value="Silent Pawn">Silent Pawn</option>
+        <option value="The Endgame">The Endgame</option>
+        <option value="Checkmate Sovereign">Checkmate Sovereign</option>
+        <option value="Stockfish — Iron">Stockfish — Iron</option>
+        <option value="Stockfish — Void">Stockfish — Void</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="limit">Limit</label>
+      <select id="limit">
+        <option value="25">Top 25</option>
+        <option value="50">Top 50</option>
+        <option value="100" selected>Top 100</option>
+        <option value="200">Top 200</option>
+      </select>
+    </div>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+    <span class="status" id="status">loading…</span>
+  </section>
+
+  <section class="table-wrap">
+    <div class="table-scroll">
+      <table id="lb-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Player</th><th>Elo</th><th>W</th><th>L</th><th>D</th><th>Streak</th><th>Best</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="lb-body">
+          <tr class="empty-row"><td colspan="9">loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>ChessBot Highscores · Cloudflare Edge</span>
+  <a href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>
