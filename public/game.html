@@ -1,0 +1,54 @@
+<!-- language: HTML, file: cf_highscores/public/game.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070b">
+<title>ChessBot — Game</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-page="game">
+<header class="topbar">
+  <div class="brand-row">
+    <div class="brand"><span class="glyph">♔</span><span>CHESSBOT</span></div>
+    <a class="dev-link" href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a href="/index.html">Leaderboard</a>
+    <a href="/profile.html">Profile</a>
+    <a class="active" href="/game.html">Games</a>
+    <a href="/diagnostics.html">Diagnostics</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="controls">
+    <div class="field">
+      <label for="gid">Game ID</label>
+      <input id="gid" type="text" placeholder="game_id" autocomplete="off" />
+    </div>
+    <button id="load" class="btn" type="button">Load Game</button>
+    <span id="status" class="status">enter a game id</span>
+  </section>
+
+  <section id="game-card" class="card hidden">
+    <h1 id="g-title" style="margin:0 0 4px;font-size:19px;color:#f4f4fb">—</h1>
+    <div class="muted" id="g-meta">—</div>
+    <div class="badge-row" id="g-badges"></div>
+    <ol class="moves" id="g-moves"></ol>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;color:#9a9ab0;font-size:12.5px">Raw PGN / move data</summary>
+      <pre id="g-pgn" style="margin:10px 0 0;padding:12px;background:#0c0c13;border:1px solid #262636;border-radius:8px;font-size:12px;color:#e9e9f2;white-space:pre-wrap">—</pre>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>ChessBot Highscores · Cloudflare Edge</span>
+  <a href="https://t.me/ash_is_evil" target="_blank" rel="noopener">Developer → @ash_is_evil</a>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>
